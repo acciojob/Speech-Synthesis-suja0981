@@ -2,107 +2,163 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Speech Synthesis</title>
-  <link href='https://fonts.googleapis.com/css?family=Pacifico' rel='stylesheet' type='text/css'>
-  <link rel="stylesheet" href="style.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Voiceinator 5000</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
 
-    <div class="voiceinator">
+  <div class="voiceinator">
 
-      <h1>The Voiceinator 5000</h1>
+    <h1>The Voiceinator 5000</h1>
 
-      <select name="voice" id="voices">
-        <option value="">Select A Voice</option>
-      </select>
+    <select name="voice" id="voices">
+      <option value="">Select A Voice</option>
+    </select>
 
-      <label for="rate">Rate:</label>
-      <input name="rate" type="range" min="0" max="3" value="1" step="0.1">
+    <label for="rate">Rate:</label>
+    <input
+      id="rate"
+      name="rate"
+      type="range"
+      min="0"
+      max="3"
+      value="1"
+      step="0.1"
+    >
 
-      <label for="pitch">Pitch:</label>
+    <label for="pitch">Pitch:</label>
+    <input
+      id="pitch"
+      name="pitch"
+      type="range"
+      min="0"
+      max="2"
+      value="1"
+      step="0.1"
+    >
 
-      <input name="pitch" type="range" min="0" max="2" step="0.1">
-      <textarea name="text">Hello! I love JavaScript 👍</textarea>
-      <button id="stop">Stop!</button>
-      <button id="speak">Speak</button>
+    <textarea name="text">Hello! I love JavaScript 👍</textarea>
 
-    </div>
+    <button id="stop">Stop!</button>
+    <button id="speak">Speak</button>
 
-<script>
- const msg = new SpeechSynthesisUtterance();
+  </div>
 
-const voicesDropdown = document.querySelector("#voices");
-const rate = document.querySelector('input[name="rate"]');
-const pitch = document.querySelector('input[name="pitch"]');
-const textarea = document.querySelector("[name='text']");
-const speakButton = document.querySelector("#speak");
-const stopButton = document.querySelector("#stop");
+  <script>
+    const msg = new SpeechSynthesisUtterance();
 
-let voices = [];
+    const voicesDropdown = document.querySelector("#voices");
+    const rate = document.querySelector("#rate");
+    const pitch = document.querySelector("#pitch");
+    const textarea = document.querySelector("[name='text']");
+    const speakButton = document.querySelector("#speak");
+    const stopButton = document.querySelector("#stop");
 
-function populateVoices() {
-  voices = speechSynthesis.getVoices();
+    let voices = [];
 
-  voicesDropdown.innerHTML = "";
+    // Get available voices
+    function populateVoices() {
+      voices = speechSynthesis.getVoices();
 
-  voices.forEach(function (voice) {
-    const option = document.createElement("option");
+      voicesDropdown.innerHTML = "";
 
-    option.value = voice.name;
-    option.textContent = `${voice.name} (${voice.lang})`;
+      if (voices.length === 0) {
+        const option = document.createElement("option");
+        option.value = "";
+        option.textContent = "No voices available";
+        voicesDropdown.appendChild(option);
+        return;
+      }
 
-    voicesDropdown.appendChild(option);
-  });
-}
+      voices.forEach(function (voice) {
+        const option = document.createElement("option");
 
-populateVoices();
+        option.value = voice.name;
+        option.textContent = `${voice.name} (${voice.lang})`;
 
-speechSynthesis.addEventListener("voiceschanged", populateVoices);
+        voicesDropdown.appendChild(option);
+      });
+    }
 
-function setVoice() {
-  const selectedVoice = voices.find(
-    voice => voice.name === voicesDropdown.value
-  );
+    populateVoices();
 
-  msg.voice = selectedVoice;
-}
+    // Some browsers load voices asynchronously
+    speechSynthesis.addEventListener("voiceschanged", populateVoices);
 
-// Explicitly update rate
-rate.addEventListener("input", function () {
-  msg.rate = Number(this.value);
-});
+    // Set selected voice
+    function setVoice() {
+      const selectedVoice = voices.find(
+        function (voice) {
+          return voice.name === voicesDropdown.value;
+        }
+      );
 
-// Explicitly update pitch
-pitch.addEventListener("input", function () {
-  msg.pitch = Number(this.value);
-});
+      if (selectedVoice) {
+        msg.voice = selectedVoice;
+      }
+    }
 
-// Set initial values
-msg.rate = Number(rate.value);
-msg.pitch = Number(pitch.value);
+    // Rate control
+    rate.addEventListener("input", function () {
+      msg.rate = Number(this.value);
+    });
 
-function speak() {
-  if (!textarea.value.trim()) {
-    return;
-  }
+    // Pitch control
+    pitch.addEventListener("input", function () {
+      msg.pitch = Number(this.value);
+    });
 
-  speechSynthesis.cancel();
+    // Initial values
+    msg.rate = Number(rate.value);
+    msg.pitch = Number(pitch.value);
 
-  msg.text = textarea.value;
-  setVoice();
+    // Speak
+    function speak() {
+      const text = textarea.value.trim();
 
-  speechSynthesis.speak(msg);
-}
+      // Do not speak empty text
+      if (text === "") {
+        return;
+      }
 
-function stop() {
-  speechSynthesis.cancel();
-}
+      // Do not start if there are no voices
+      if (voices.length === 0) {
+        alert("No voices available");
+        return;
+      }
 
-voicesDropdown.addEventListener("change", setVoice);
+      speechSynthesis.cancel();
 
-speakButton.addEventListener("click", speak);
-stopButton.addEventListener("click", stop);
-</script>
+      msg.text = text;
+      setVoice();
+
+      speechSynthesis.speak(msg);
+    }
+
+    // Stop
+    function stop() {
+      speechSynthesis.cancel();
+    }
+
+    // Change voice
+    voicesDropdown.addEventListener("change", function () {
+      setVoice();
+
+      // Restart speech if currently speaking
+      if (speechSynthesis.speaking) {
+        speechSynthesis.cancel();
+
+        setTimeout(function () {
+          speak();
+        }, 50);
+      }
+    });
+
+    speakButton.addEventListener("click", speak);
+    stopButton.addEventListener("click", stop);
+  </script>
 
 </body>
 </html>
