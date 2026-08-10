@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>The Voiceinator 5000</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="./styles.css">
 </head>
 
 <body>
@@ -18,6 +19,7 @@
     </select>
 
     <label for="rate">Rate:</label>
+
     <input
       id="rate"
       name="rate"
@@ -29,6 +31,7 @@
     >
 
     <label for="pitch">Pitch:</label>
+
     <input
       id="pitch"
       name="pitch"
@@ -41,124 +44,13 @@
 
     <textarea name="text">Hello! I love JavaScript 👍</textarea>
 
-    <button id="stop">Stop!</button>
-    <button id="speak">Speak</button>
+    <button id="stop" type="button">Stop!</button>
+    <button id="speak" type="button">Speak</button>
 
   </div>
 
-  <script>
-    const msg = new SpeechSynthesisUtterance();
-
-    const voicesDropdown = document.querySelector("#voices");
-    const rate = document.querySelector("#rate");
-    const pitch = document.querySelector("#pitch");
-    const textarea = document.querySelector("[name='text']");
-    const speakButton = document.querySelector("#speak");
-    const stopButton = document.querySelector("#stop");
-
-    let voices = [];
-
-    // Get available voices
-    function populateVoices() {
-      voices = speechSynthesis.getVoices();
-
-      voicesDropdown.innerHTML = "";
-
-      if (voices.length === 0) {
-        const option = document.createElement("option");
-        option.value = "";
-        option.textContent = "No voices available";
-        voicesDropdown.appendChild(option);
-        return;
-      }
-
-      voices.forEach(function (voice) {
-        const option = document.createElement("option");
-
-        option.value = voice.name;
-        option.textContent = `${voice.name} (${voice.lang})`;
-
-        voicesDropdown.appendChild(option);
-      });
-    }
-
-    populateVoices();
-
-    // Some browsers load voices asynchronously
-    speechSynthesis.addEventListener("voiceschanged", populateVoices);
-
-    // Set selected voice
-    function setVoice() {
-      const selectedVoice = voices.find(
-        function (voice) {
-          return voice.name === voicesDropdown.value;
-        }
-      );
-
-      if (selectedVoice) {
-        msg.voice = selectedVoice;
-      }
-    }
-
-    // Rate control
-    rate.addEventListener("input", function () {
-      msg.rate = Number(this.value);
-    });
-
-    // Pitch control
-    pitch.addEventListener("input", function () {
-      msg.pitch = Number(this.value);
-    });
-
-    // Initial values
-    msg.rate = Number(rate.value);
-    msg.pitch = Number(pitch.value);
-
-    // Speak
-    function speak() {
-      const text = textarea.value.trim();
-
-      // Do not speak empty text
-      if (text === "") {
-        return;
-      }
-
-      // Do not start if there are no voices
-      if (voices.length === 0) {
-        alert("No voices available");
-        return;
-      }
-
-      speechSynthesis.cancel();
-
-      msg.text = text;
-      setVoice();
-
-      speechSynthesis.speak(msg);
-    }
-
-    // Stop
-    function stop() {
-      speechSynthesis.cancel();
-    }
-
-    // Change voice
-    voicesDropdown.addEventListener("change", function () {
-      setVoice();
-
-      // Restart speech if currently speaking
-      if (speechSynthesis.speaking) {
-        speechSynthesis.cancel();
-
-        setTimeout(function () {
-          speak();
-        }, 50);
-      }
-    });
-
-    speakButton.addEventListener("click", speak);
-    stopButton.addEventListener("click", stop);
-  </script>
+  <script src="./script.js"></script>
 
 </body>
+
 </html>
