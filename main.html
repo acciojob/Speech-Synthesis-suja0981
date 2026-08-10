@@ -32,25 +32,18 @@
  const msg = new SpeechSynthesisUtterance();
 
 const voicesDropdown = document.querySelector("#voices");
-const options = document.querySelectorAll("[type='range']");
+const rate = document.querySelector('input[name="rate"]');
+const pitch = document.querySelector('input[name="pitch"]');
 const textarea = document.querySelector("[name='text']");
 const speakButton = document.querySelector("#speak");
 const stopButton = document.querySelector("#stop");
 
 let voices = [];
 
-// Get available voices
 function populateVoices() {
   voices = speechSynthesis.getVoices();
 
   voicesDropdown.innerHTML = "";
-
-  if (voices.length === 0) {
-    const option = document.createElement("option");
-    option.textContent = "No voices available";
-    voicesDropdown.appendChild(option);
-    return;
-  }
 
   voices.forEach(function (voice) {
     const option = document.createElement("option");
@@ -62,12 +55,10 @@ function populateVoices() {
   });
 }
 
-// Load voices
 populateVoices();
 
 speechSynthesis.addEventListener("voiceschanged", populateVoices);
 
-// Update speech settings
 function setVoice() {
   const selectedVoice = voices.find(
     voice => voice.name === voicesDropdown.value
@@ -76,11 +67,20 @@ function setVoice() {
   msg.voice = selectedVoice;
 }
 
-function setOption() {
-  msg[this.name] = this.value;
-}
+// Explicitly update rate
+rate.addEventListener("input", function () {
+  msg.rate = Number(this.value);
+});
 
-// Speak
+// Explicitly update pitch
+pitch.addEventListener("input", function () {
+  msg.pitch = Number(this.value);
+});
+
+// Set initial values
+msg.rate = Number(rate.value);
+msg.pitch = Number(pitch.value);
+
 function speak() {
   if (!textarea.value.trim()) {
     return;
@@ -94,29 +94,11 @@ function speak() {
   speechSynthesis.speak(msg);
 }
 
-// Stop
 function stop() {
   speechSynthesis.cancel();
 }
 
-// Event listeners
-voicesDropdown.addEventListener("change", function () {
-  setVoice();
-
-  // Restart with the newly selected voice if currently speaking
-  if (speechSynthesis.speaking) {
-    speechSynthesis.cancel();
-
-    setTimeout(function () {
-      speak();
-    }, 50);
-  }
-});
-
-options.forEach(function (option) {
-  option.addEventListener("change", setOption);
-  option.addEventListener("input", setOption);
-});
+voicesDropdown.addEventListener("change", setVoice);
 
 speakButton.addEventListener("click", speak);
 stopButton.addEventListener("click", stop);
