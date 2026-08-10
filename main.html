@@ -29,14 +29,97 @@
     </div>
 
 <script>
-  const msg = new SpeechSynthesisUtterance();
-  let voices = [];
-  const voicesDropdown = document.querySelector('[name="voice"]');
-  const options = document.querySelectorAll('[type="range"], [name="text"]');
-  const speakButton = document.querySelector('#speak');
-  const stopButton = document.querySelector('#stop');
+ const msg = new SpeechSynthesisUtterance();
 
-  //Your code goes here
+const voicesDropdown = document.querySelector("#voices");
+const options = document.querySelectorAll("[type='range']");
+const textarea = document.querySelector("[name='text']");
+const speakButton = document.querySelector("#speak");
+const stopButton = document.querySelector("#stop");
+
+let voices = [];
+
+// Get available voices
+function populateVoices() {
+  voices = speechSynthesis.getVoices();
+
+  voicesDropdown.innerHTML = "";
+
+  if (voices.length === 0) {
+    const option = document.createElement("option");
+    option.textContent = "No voices available";
+    voicesDropdown.appendChild(option);
+    return;
+  }
+
+  voices.forEach(function (voice) {
+    const option = document.createElement("option");
+
+    option.value = voice.name;
+    option.textContent = `${voice.name} (${voice.lang})`;
+
+    voicesDropdown.appendChild(option);
+  });
+}
+
+// Load voices
+populateVoices();
+
+speechSynthesis.addEventListener("voiceschanged", populateVoices);
+
+// Update speech settings
+function setVoice() {
+  const selectedVoice = voices.find(
+    voice => voice.name === voicesDropdown.value
+  );
+
+  msg.voice = selectedVoice;
+}
+
+function setOption() {
+  msg[this.name] = this.value;
+}
+
+// Speak
+function speak() {
+  if (!textarea.value.trim()) {
+    return;
+  }
+
+  speechSynthesis.cancel();
+
+  msg.text = textarea.value;
+  setVoice();
+
+  speechSynthesis.speak(msg);
+}
+
+// Stop
+function stop() {
+  speechSynthesis.cancel();
+}
+
+// Event listeners
+voicesDropdown.addEventListener("change", function () {
+  setVoice();
+
+  // Restart with the newly selected voice if currently speaking
+  if (speechSynthesis.speaking) {
+    speechSynthesis.cancel();
+
+    setTimeout(function () {
+      speak();
+    }, 50);
+  }
+});
+
+options.forEach(function (option) {
+  option.addEventListener("change", setOption);
+  option.addEventListener("input", setOption);
+});
+
+speakButton.addEventListener("click", speak);
+stopButton.addEventListener("click", stop);
 </script>
 
 </body>
